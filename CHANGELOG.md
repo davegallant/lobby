@@ -6,6 +6,8 @@ All notable changes to lobby (called agora before 0.8.0). The format follows
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-07
+
 ### Fixed
 
 - **enter** and **x** find a Claude's Rex tab in another Rex session than
@@ -244,7 +246,8 @@ All notable changes to lobby (called agora before 0.8.0). The format follows
   sessions first, history below, a preview of the conversation, and `enter` /
   `t` to jump to, attach to, or resume a session.
 
-[Unreleased]: https://github.com/davegallant/lobby/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/davegallant/lobby/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/davegallant/lobby/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/davegallant/lobby/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/davegallant/lobby/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/davegallant/lobby/compare/v0.5.0...v0.6.0
