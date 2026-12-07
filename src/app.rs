@@ -1239,8 +1239,9 @@ impl App {
     }
 
     /// Close the selected live session: stop it if it runs in the background,
-    /// else close its Ghostty or Rex terminal. The first `x` only asks; `confirming`
-    /// is the session a previous `x` asked about.
+    /// else close its Ghostty or Rex terminal, else end its Claude process.
+    /// The first `x` only asks; `confirming` is the session a previous `x`
+    /// asked about.
     fn close(&mut self, confirming: Option<PathBuf>) {
         let Some(i) = self.selected() else { return };
         let s = &self.sessions[i];
@@ -1249,7 +1250,8 @@ impl App {
             self.status = Some(format!("“{title}” isn't running"));
             return;
         };
-        if live.background.is_none() && live.term.is_none() {
+        let pid = self.last_snapshot.claude.get(&s.id).and_then(|c| c.pid);
+        if live.background.is_none() && live.term.is_none() && pid.is_none() {
             self.status = Some(format!(
                 "“{title}” isn't in a Ghostty or Rex tab; close it where it runs"
             ));
@@ -1266,7 +1268,10 @@ impl App {
                 (TermApp::Rex, Some(session)) => rex::close(session, &term.id),
                 _ => ghostty::close(&term.id),
             },
-            (None, None) => return,
+            (None, None) => match pid {
+                Some(pid) => live::end(pid),
+                None => return,
+            },
         };
         if done.is_ok() {
             self.forget_closed(i, live.term.map(|t| t.id));
@@ -2234,6 +2239,29 @@ mod tests {
             status == "closed “A”" || status.starts_with("could not close “A”"),
             "{status}"
         );
+    }
+
+    #[test]
+    fn x_ends_a_claude_with_no_tab() {
+        let mut a = app(vec![session("a", "A", 0)]);
+        let mut child = std::process::Command::new("sleep")
+            .arg("30")
+            .spawn()
+            .unwrap();
+        a.last_snapshot.claude.insert(
+            "a".into(),
+            live::ClaudeLive {
+                pid: Some(child.id()),
+                ..Default::default()
+            },
+        );
+        a.live.insert(0, live(State::Open));
+        a.rebuild_view();
+        press(&mut a, KeyCode::Char('x'));
+        press(&mut a, KeyCode::Char('x'));
+        assert_eq!(a.status.as_deref(), Some("closed “A”"));
+        use std::os::unix::process::ExitStatusExt;
+        assert_eq!(child.wait().unwrap().signal(), Some(libc::SIGTERM));
     }
 
     #[test]

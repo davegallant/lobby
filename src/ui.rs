@@ -26,7 +26,7 @@ pub const KEYS: &[(&str, &str)] = &[
     ),
     (
         "x",
-        "close a live session: its Ghostty or Rex tab, or stop it if background (x twice)",
+        "close a live session: its Ghostty or Rex tab, else stop it (x twice)",
     ),
     ("y Y", "copy the resume command / the project path"),
     ("d", "review the folder's changes in hunk (or git diff)"),

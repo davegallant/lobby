@@ -132,6 +132,16 @@ pub fn stop_background(id: &str) -> anyhow::Result<()> {
     Ok(())
 }
 
+/// End a Claude process that no terminal lobby knows holds, such as one
+/// whose Rex pane is gone.
+pub fn end(pid: u32) -> anyhow::Result<()> {
+    let pid = libc::pid_t::try_from(pid)?;
+    if unsafe { libc::kill(pid, libc::SIGTERM) } != 0 {
+        return Err(std::io::Error::last_os_error().into());
+    }
+    Ok(())
+}
+
 pub fn snapshot() -> Snapshot {
     let claude = claude_agents();
     let shells = if claude.is_empty() {

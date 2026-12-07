@@ -8,6 +8,9 @@ All notable changes to lobby (called agora before 0.8.0). The format follows
 
 ### Fixed
 
+- **x** closes a live Claude session that lobby can't find a tab for, such as
+  one whose Rex pane went away. It ends the Claude process instead of saying
+  to close it where it runs.
 - **t** in Rex's quick terminal opens the tab in a Rex session named `lobby`,
   made on first use, instead of piling tabs up in the quick terminal.
 
