@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Drive agora in a real Kitty window on a virtual screen and record it.
+"""Drive lobby in a real Kitty window on a virtual screen and record it.
 
-usage: record.py <agora-binary> <fake-home> <out.mkv>
+usage: record.py <lobby-binary> <fake-home> <out.mkv>
 
-Kitty draws agora's images (the agent logos), so the recording shows exactly
+Kitty draws lobby's images (the agent logos), so the recording shows exactly
 what a Kitty user sees. Needs Linux with Xvfb, kitty, xdotool and ffmpeg; the
 demo workflow installs them. The keystrokes below are the whole demo; edit
 SCRIPT to change it.
@@ -115,17 +115,17 @@ def main():
         "LIBGL_ALWAYS_SOFTWARE": "1",
     }
     kitty = subprocess.Popen(
-        ["kitty", "--config", "NONE", "--class", "agora-demo",
+        ["kitty", "--config", "NONE", "--class", "lobby-demo",
          "--listen-on", f"unix:{sock}", "--directory", str(home),
          *[a for k, v in options.items() for a in ("-o", f"{k}={v}")],
-         # agora waits for `go`: it starts once the window has its full
+         # lobby waits for `go`: it starts once the window has its full
          # size, so it never redraws (and drops its images) on a resize.
          "sh", "-c",
          f'while [ ! -e "{go}" ]; do sleep 0.05; done; "{binary}"; echo $? > "{status}"'],
         env=env, stdout=subprocess.DEVNULL, stderr=log.open("w"))
 
     def geometry():
-        r = subprocess.run(["xdotool", "search", "--sync", "--class", "agora-demo",
+        r = subprocess.run(["xdotool", "search", "--sync", "--class", "lobby-demo",
                             "getwindowgeometry", "--shell"],
                            env=x, capture_output=True, text=True, timeout=30)
         g = dict(l.split("=", 1) for l in r.stdout.split() if "=" in l)
@@ -144,7 +144,7 @@ def main():
     time.sleep(0.3)
     g = wait_for("the kitty window", geometry)
     go.touch()
-    time.sleep(1.0)  # agora's first frames, off camera
+    time.sleep(1.0)  # lobby's first frames, off camera
     # Even sizes, which the GIF encoder and players prefer.
     w, h = int(g["WIDTH"]) // 2 * 2, int(g["HEIGHT"]) // 2 * 2
     ffmpeg = subprocess.Popen(
@@ -175,7 +175,7 @@ def main():
     if code != "0":
         out.unlink(missing_ok=True)
         err = log.read_text(errors="replace")[-2000:]
-        sys.exit(f"agora exited with status {code}\n{err}")
+        sys.exit(f"lobby exited with status {code}\n{err}")
 
 
 main()

@@ -1,4 +1,4 @@
-//! Terminal tabs agora can read, jump to, open and close.
+//! Terminal tabs lobby can read, jump to, open and close.
 
 pub mod ghostty;
 pub mod rex;
@@ -30,7 +30,7 @@ pub struct Term {
     pub status: Option<Glyph>,
 }
 
-/// Every terminal in every app agora knows.
+/// Every terminal in every app lobby knows.
 pub fn terminals() -> Vec<Term> {
     let mut terms = ghostty::terminals();
     terms.extend(rex::terminals());
@@ -88,7 +88,7 @@ pub fn osascript(script: &str, args: &[&str]) -> Result<String> {
         .take()
         .context("osascript stdin")?
         .write_all(script.as_bytes())?;
-    // A first-use Automation prompt or a hung Ghostty must not freeze agora.
+    // A first-use Automation prompt or a hung Ghostty must not freeze lobby.
     let out = wait_output(child, Duration::from_secs(5))?;
     if !out.status.success() {
         bail!("{}", String::from_utf8_lossy(&out.stderr).trim());

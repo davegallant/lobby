@@ -1,4 +1,4 @@
-//! The view agora reopens with, kept in `~/.local/state/agora/state` as
+//! The view lobby reopens with, kept in `~/.local/state/lobby/state` as
 //! `key = value` lines: `channel`, `agent`, `live` and `sort`. Unknown keys and
 //! bad values are ignored, so each field falls back to its default on its own.
 
@@ -6,7 +6,7 @@ use crate::sessions::Agent;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-/// The filters and sort agora reopens with.
+/// The filters and sort lobby reopens with.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ViewState {
     pub channel: Option<String>,
@@ -51,7 +51,7 @@ pub fn save(home: &Path, v: &ViewState) -> std::io::Result<()> {
         out += &format!("agent = {}\n", a.name());
     }
     out += &format!("live = {}\nsort = {}\n", v.live_only, v.sort.name());
-    // Write then rename, so two agora windows never leave half a file.
+    // Write then rename, so two lobby windows never leave half a file.
     let tmp = p.with_extension(format!("tmp{}", std::process::id()));
     fs::write(&tmp, out)?;
     fs::rename(tmp, p)
@@ -93,7 +93,7 @@ mod tests {
     use crate::sessions::Agent;
 
     fn home(tag: &str) -> std::path::PathBuf {
-        let h = std::env::temp_dir().join(format!("agora-state-{tag}-{}", std::process::id()));
+        let h = std::env::temp_dir().join(format!("lobby-state-{tag}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&h);
         h
     }
@@ -118,9 +118,9 @@ mod tests {
     fn bad_or_missing_lines_fall_back_field_by_field() {
         let h = home("bad");
         assert_eq!(load(&h), ViewState::default(), "no file yet");
-        fs::create_dir_all(h.join(".local/state/agora")).unwrap();
+        fs::create_dir_all(h.join(".local/state/lobby")).unwrap();
         fs::write(
-            h.join(".local/state/agora/state"),
+            h.join(".local/state/lobby/state"),
             "agent = nope\nlive = true\ngarbage\nsort = size\nchannel =   \n",
         )
         .unwrap();

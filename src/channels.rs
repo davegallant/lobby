@@ -1,11 +1,11 @@
 //! Channels: named groups of sessions, decided by where each session ran.
 //!
-//! Rules live in `~/.config/agora/channels`, one channel per line:
+//! Rules live in `~/.config/lobby/channels`, one channel per line:
 //!
 //! ```text
 //! # name = folder, folder, ...
 //! work   = ~/src/github.com/Unity-Technologies/*, ~/src/github.com/davegallant/pipe-*
-//! agora  = ~/src/github.com/davegallant/agora
+//! lobby  = ~/src/github.com/davegallant/lobby
 //! ```
 //!
 //! A folder covers itself and everything under it, and `*` matches any run of
@@ -156,19 +156,19 @@ mod tests {
             "# comment\n\
              \n\
              work = ~/src/corp/*, ~/src/me/pipe-*\n\
-             agora=~/src/me/agora/\n\
+             lobby=~/src/me/lobby/\n\
              all-src = ~/src\n\
              not a rule\n\
              empty =\n\
              = /orphan\n",
             Path::new("/home/d"),
         );
-        assert_eq!(c.names().collect::<Vec<_>>(), ["work", "agora", "all-src"]);
+        assert_eq!(c.names().collect::<Vec<_>>(), ["work", "lobby", "all-src"]);
         assert_eq!(c.of("/home/d/src/corp/api"), "work");
         assert_eq!(c.of("/home/d/src/corp/api/sub/dir"), "work");
         assert_eq!(c.of("/home/d/src/me/pipe-960"), "work");
-        assert_eq!(c.of("/home/d/src/me/agora"), "agora");
-        assert_eq!(c.of("/home/d/src/me/agora/src"), "agora");
+        assert_eq!(c.of("/home/d/src/me/lobby"), "lobby");
+        assert_eq!(c.of("/home/d/src/me/lobby/src"), "lobby");
         assert_eq!(c.of("/home/d/src/me/other"), "all-src");
         assert_eq!(c.of("/home/d/src/corp"), "all-src", "`*` needs a segment");
         assert_eq!(c.of("/tmp/scratch"), "scratch");

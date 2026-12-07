@@ -1,16 +1,16 @@
 #!/bin/sh
-# Try the working tree's agora against made-up sessions, without touching your
+# Try the working tree's lobby against made-up sessions, without touching your
 # real ones. Seeds a throwaway $HOME (demo/seed.py) plus one long conversation
 # for scrolling and match-jumping, then runs a debug build in it.
 #
 #   demo/try.sh          # then try: / redis, enter, n/N, J/K, ctrl-f/ctrl-b
 #
-# Set AGORA_BIN to skip the build. Needs cargo and python3.
+# Set LOBBY_BIN to skip the build. Needs cargo and python3.
 set -eu
 cd "$(dirname "$0")/.."
 
-bin=${AGORA_BIN:-target/debug/agora}
-[ -n "${AGORA_BIN:-}" ] || cargo build --quiet
+bin=${LOBBY_BIN:-target/debug/lobby}
+[ -n "${LOBBY_BIN:-}" ] || cargo build --quiet
 home=$(mktemp -d)
 trap 'rm -rf "$home"' EXIT
 

@@ -1,4 +1,4 @@
-//! agora: one TUI for live and past Claude Code, Codex and pi sessions.
+//! lobby: one TUI for live and past Claude Code, Codex and pi sessions.
 
 mod app;
 mod art;
@@ -26,25 +26,25 @@ use std::path::PathBuf;
 fn main() -> Result<()> {
     if let Some(arg) = std::env::args().nth(1) {
         if arg == "-V" || arg == "--version" {
-            println!("agora {}", env!("CARGO_PKG_VERSION"));
+            println!("lobby {}", env!("CARGO_PKG_VERSION"));
             return Ok(());
         }
         if arg == "-h" || arg == "--help" {
             print!(
-                "agora: browse live and past Claude Code, Codex and pi sessions.\n\n\
-                 usage: agora                  open the browser\n\
-                 \x20      agora --list           live and recent sessions, tab-separated\n\
-                 \x20      agora --search <words> sessions whose conversation text matches\n\
-                 \x20      agora --channels       channels and their session counts\n\
-                 \x20      agora --version        print the version\n\n\
+                "lobby: browse live and past Claude Code, Codex and pi sessions.\n\n\
+                 usage: lobby                  open the browser\n\
+                 \x20      lobby --list           live and recent sessions, tab-separated\n\
+                 \x20      lobby --search <words> sessions whose conversation text matches\n\
+                 \x20      lobby --channels       channels and their session counts\n\
+                 \x20      lobby --version        print the version\n\n\
                  keys:\n"
             );
             for (key, what) in ui::KEYS {
                 println!("  {key:<8} {what}");
             }
             println!(
-                "\nchannels and theme are kept in ~/.config/agora/ ($XDG_CONFIG_HOME);\n\
-                 the last view and pins in ~/.local/state/agora/ ($XDG_STATE_HOME)."
+                "\nchannels and theme are kept in ~/.config/lobby/ ($XDG_CONFIG_HOME);\n\
+                 the last view and pins in ~/.local/state/lobby/ ($XDG_STATE_HOME)."
             );
             return Ok(());
         }
@@ -82,7 +82,7 @@ fn main() -> Result<()> {
         return Ok(());
     }
 
-    // Search conversation text from the shell: `agora --search "tfc plan"`.
+    // Search conversation text from the shell: `lobby --search "tfc plan"`.
     if std::env::args().nth(1).as_deref() == Some("--search") {
         let query: Vec<String> = std::env::args().skip(2).collect();
         let terms = search::terms(&query.join(" "));
@@ -113,7 +113,7 @@ fn main() -> Result<()> {
         return Ok(());
     }
 
-    // Resuming runs the agent in the foreground; when it exits, agora comes
+    // Resuming runs the agent in the foreground; when it exits, lobby comes
     // back where it was.
     let mut app = app::App::new(home, sessions);
     // Set the terminal up once. ratatui's panic hook restores raw mode and the
@@ -139,7 +139,7 @@ fn main() -> Result<()> {
             app::Exit::Quit => return Ok(()),
             app::Exit::Exec { cwd, argv } => (cwd, argv),
         };
-        // The agent has the screen: agora's pollers can idle until it is back.
+        // The agent has the screen: lobby's pollers can idle until it is back.
         app.focus.store(false, std::sync::atomic::Ordering::Relaxed);
         let ran = child::run(cwd.as_deref(), &argv);
         app.focus.store(true, std::sync::atomic::Ordering::Relaxed);

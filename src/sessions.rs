@@ -594,7 +594,7 @@ mod tests {
 
     #[test]
     fn watcher_reports_new_and_removed_transcripts() {
-        let home = std::env::temp_dir().join(format!("agora-watch-{}", std::process::id()));
+        let home = std::env::temp_dir().join(format!("lobby-watch-{}", std::process::id()));
         let dir = home.join(".claude/projects/-w-proj");
         fs::create_dir_all(&dir).unwrap();
         let line = r#"{"type":"user","cwd":"/w/proj","message":{"content":"first prompt"}}"#;
@@ -619,7 +619,7 @@ mod tests {
     }
 
     fn tmp(name: &str, lines: &[&str]) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("agora-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("lobby-test-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         let p = dir.join(name);
         let mut f = File::create(&p).unwrap();
@@ -768,7 +768,7 @@ mod tests {
     /// A fresh directory for one test, so tests running in parallel never
     /// share files.
     fn tmpdir(tag: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("agora-s-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("lobby-s-{tag}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir
@@ -1174,7 +1174,7 @@ mod tests {
     #[test]
     fn load_all_of_an_empty_home() {
         assert!(load_all(&tmpdir("empty")).is_empty());
-        assert!(load_all(Path::new("/nonexistent/agora")).is_empty());
+        assert!(load_all(Path::new("/nonexistent/lobby")).is_empty());
     }
 
     #[test]

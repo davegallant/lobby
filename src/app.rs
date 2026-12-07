@@ -158,7 +158,7 @@ pub struct App {
 /// Whole transcripts kept in memory at once; a long one can be tens of MB.
 const FULL_KEPT: usize = 3;
 
-/// Live state is polled this often while agora is on screen, and less while
+/// Live state is polled this often while lobby is on screen, and less while
 /// an agent it resumed has the terminal.
 /// How long a session closed with `x` stays out of live snapshots.
 const CLOSED_FOR: Duration = Duration::from_secs(10);
@@ -1421,7 +1421,7 @@ mod tests {
     use std::fs;
 
     fn tmpdir(tag: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("agora-app-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("lobby-app-{tag}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir
@@ -2300,7 +2300,7 @@ mod tests {
             },
         );
         a.rebuild_view();
-        // Focusing may fail without Ghostty; either way it stays in agora.
+        // Focusing may fail without Ghostty; either way it stays in lobby.
         assert!(press(&mut a, KeyCode::Enter).is_none());
         let status = a.status.unwrap();
         assert!(
@@ -2360,7 +2360,7 @@ mod tests {
         press(&mut a, KeyCode::Esc);
         assert_eq!(a.theme().name, "terminal", "esc goes back");
         assert!(a.picking_theme.is_none());
-        assert!(!home.join(".config/agora/theme").exists());
+        assert!(!home.join(".config/lobby/theme").exists());
 
         press(&mut a, KeyCode::Char('T'));
         press(&mut a, KeyCode::Down);
@@ -2458,7 +2458,7 @@ mod tests {
         let mut a = App::new(home.clone(), vec![session("a", "A", 0)]);
         press(&mut a, KeyCode::Char('j'));
         press(&mut a, KeyCode::Char('J'));
-        assert!(!home.join(".local/state/agora/state").exists());
+        assert!(!home.join(".local/state/lobby/state").exists());
         fs::remove_dir_all(&home).unwrap();
     }
 
@@ -2761,7 +2761,7 @@ mod tests {
     #[test]
     fn on_path_finds_programs() {
         assert!(on_path("sh"));
-        assert!(!on_path("no-such-program-for-agora"));
+        assert!(!on_path("no-such-program-for-lobby"));
     }
 
     #[test]

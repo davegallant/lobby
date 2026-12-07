@@ -114,7 +114,7 @@ const COLD_EVERY: Duration = Duration::from_secs(300);
 
 /// Each round, check the hot folders and any others not checked for
 /// `COLD_EVERY`, sending each result as it comes; rounds start `fast` apart
-/// while agora has focus and `slow` apart while it doesn't.
+/// while lobby has focus and `slow` apart while it doesn't.
 pub fn spawn_poller(
     wanted: Wanted,
     focus: Focus,
@@ -202,7 +202,7 @@ mod tests {
 
     #[test]
     fn a_folder_outside_git_has_no_status() {
-        assert_eq!(status("/nonexistent/agora"), None);
+        assert_eq!(status("/nonexistent/lobby"), None);
         assert_eq!(status(&std::env::temp_dir().to_string_lossy()), None);
     }
 }

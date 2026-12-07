@@ -47,15 +47,15 @@ jobs:
       - run: cargo build --release --locked --target "$TARGET"
       - name: Package
         run: |
-          name="agora-$GITHUB_REF_NAME-$TARGET"
+          name="lobby-$GITHUB_REF_NAME-$TARGET"
           mkdir "$name"
-          cp "target/$TARGET/release/agora" README.md LICENSE "$name/"
+          cp "target/$TARGET/release/lobby" README.md LICENSE "$name/"
           tar -czf "$name.tar.gz" "$name"
           shasum -a 256 "$name.tar.gz" > "$name.tar.gz.sha256"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ matrix.target }}
-          path: agora-*.tar.gz*
+          path: lobby-*.tar.gz*
           if-no-files-found: error
 
   release:

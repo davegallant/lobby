@@ -1,7 +1,7 @@
 name: demo
 
 # Re-record the README demo from made-up sessions (demo/seed.py) in a real
-# Kitty window when the code changes, and commit the new demo/agora.gif
+# Kitty window when the code changes, and commit the new demo/lobby.gif
 # straight to main; runs on other branches only upload it as an artifact. Never touches real sessions. Pushes made with GITHUB_TOKEN do not
 # trigger workflows, so this cannot loop.
 on:
@@ -39,14 +39,14 @@ jobs:
       - run: sh demo/render.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: agora-demo
-          path: demo/agora.gif
+          name: lobby-demo
+          path: demo/lobby.gif
       - name: Commit to main
         if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add demo/agora.gif
+          git add demo/lobby.gif
           git diff --cached --quiet && { echo "demo unchanged"; exit 0; }
           git commit -m "docs(demo): update recording"
           # main may have moved while recording; the demo files only change here.

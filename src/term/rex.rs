@@ -37,7 +37,7 @@ fn find() -> Option<PathBuf> {
     })
 }
 
-/// The session of the live Rex pane agora runs in, if any.
+/// The session of the live Rex pane lobby runs in, if any.
 pub fn own_session() -> Option<String> {
     let block = std::env::var("REX_BLOCK").ok()?;
     live_session(binary()?, &block)
@@ -377,7 +377,7 @@ mod tests {
 
     #[test]
     fn lists_panes_across_sessions_and_survives_a_dead_server() {
-        let dir = std::env::temp_dir().join(format!("agora-rex-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("lobby-rex-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let bin = fake_rex(
@@ -418,8 +418,8 @@ esac"#,
     }
 
     #[test]
-    fn only_a_live_pane_puts_agora_in_rex() {
-        let dir = std::env::temp_dir().join(format!("agora-rex-in-{}", std::process::id()));
+    fn only_a_live_pane_puts_lobby_in_rex() {
+        let dir = std::env::temp_dir().join(format!("lobby-rex-in-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let bin = fake_rex(

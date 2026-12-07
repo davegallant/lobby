@@ -1,4 +1,4 @@
-//! Run the `agora` binary against a throwaway `$HOME`, with `claude` and
+//! Run the `lobby` binary against a throwaway `$HOME`, with `claude` and
 //! `osascript` stubbed out so nothing touches real sessions or Ghostty.
 
 use std::fs;
@@ -40,7 +40,7 @@ fn set_mtime(path: &Path, secs_ago: u64) {
 /// A home with a Claude, a Codex and a pi session; `claude agents` reports
 /// the Claude one as blocked.
 fn home(tag: &str) -> Home {
-    let dir = std::env::temp_dir().join(format!("agora-cli-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("lobby-cli-{tag}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
 
     let claude = dir.join(".claude/projects/-w-web/c1.jsonl");
@@ -95,13 +95,13 @@ fn home(tag: &str) -> Home {
     Home { dir }
 }
 
-fn agora(home: &Home, args: &[&str]) -> Output {
+fn lobby(home: &Home, args: &[&str]) -> Output {
     let path = format!(
         "{}:{}",
         home.dir.join("bin").display(),
         std::env::var("PATH").unwrap_or_default()
     );
-    let out = Command::new(env!("CARGO_BIN_EXE_agora"))
+    let out = Command::new(env!("CARGO_BIN_EXE_lobby"))
         .args(args)
         .env("HOME", &home.dir)
         .env_remove("XDG_CONFIG_HOME")
@@ -111,7 +111,7 @@ fn agora(home: &Home, args: &[&str]) -> Output {
         .unwrap();
     assert!(
         out.status.success(),
-        "agora {args:?} failed: {}",
+        "lobby {args:?} failed: {}",
         String::from_utf8_lossy(&out.stderr)
     );
     out
@@ -125,8 +125,8 @@ fn stdout(out: &Output) -> String {
 fn version() {
     let h = home("version");
     for flag in ["-V", "--version"] {
-        let out = stdout(&agora(&h, &[flag]));
-        assert_eq!(out, format!("agora {}\n", env!("CARGO_PKG_VERSION")));
+        let out = stdout(&lobby(&h, &[flag]));
+        assert_eq!(out, format!("lobby {}\n", env!("CARGO_PKG_VERSION")));
     }
 }
 
@@ -134,9 +134,9 @@ fn version() {
 fn help() {
     let h = home("help");
     for flag in ["-h", "--help"] {
-        let out = stdout(&agora(&h, &[flag]));
+        let out = stdout(&lobby(&h, &[flag]));
         for want in [
-            "usage: agora",
+            "usage: lobby",
             "--list",
             "--search <words>",
             "  ?        show these keys",
@@ -149,7 +149,7 @@ fn help() {
 #[test]
 fn list_puts_live_sessions_first() {
     let h = home("list");
-    let out = stdout(&agora(&h, &["--list"]));
+    let out = stdout(&lobby(&h, &["--list"]));
     let rows: Vec<Vec<&str>> = out.lines().map(|l| l.split('\t').collect()).collect();
     assert_eq!(
         rows,
@@ -164,14 +164,14 @@ fn list_puts_live_sessions_first() {
 #[test]
 fn channels_lists_configured_then_folder_channels_with_counts() {
     let h = home("channels");
-    let out = stdout(&agora(&h, &["--channels"]));
+    let out = stdout(&lobby(&h, &["--channels"]));
     assert_eq!(out, "docs\t1\napi\t1\nweb\t1\n", "no rules: one per folder");
 
     write(
-        &h.dir.join(".config/agora/channels"),
+        &h.dir.join(".config/lobby/channels"),
         "# rules\nnone = /nowhere\nback = /w/web, /w/api\n",
     );
-    let out = stdout(&agora(&h, &["--channels"]));
+    let out = stdout(&lobby(&h, &["--channels"]));
     assert_eq!(out, "back\t2\ndocs\t1\n");
 }
 
@@ -181,13 +181,13 @@ fn list_of_an_empty_home_prints_nothing() {
     for d in [".claude", ".codex", ".pi"] {
         fs::remove_dir_all(h.dir.join(d)).unwrap();
     }
-    assert_eq!(stdout(&agora(&h, &["--list"])), "");
+    assert_eq!(stdout(&lobby(&h, &["--list"])), "");
 }
 
 #[test]
 fn search_matches_conversation_text_across_agents() {
     let h = home("search");
-    let out = stdout(&agora(&h, &["--search", "CSRF"]));
+    let out = stdout(&lobby(&h, &["--search", "CSRF"]));
     let mut rows: Vec<&str> = out.lines().collect();
     rows.sort();
     assert_eq!(
@@ -199,16 +199,16 @@ fn search_matches_conversation_text_across_agents() {
     );
 
     // Every word must match; words are joined across arguments.
-    let out = stdout(&agora(&h, &["--search", "csrf", "token"]));
+    let out = stdout(&lobby(&h, &["--search", "csrf", "token"]));
     assert_eq!(out.lines().count(), 1);
     assert!(out.starts_with("claude\t"));
-    assert_eq!(stdout(&agora(&h, &["--search", "csrf nowhere"])), "");
+    assert_eq!(stdout(&lobby(&h, &["--search", "csrf nowhere"])), "");
     // JSON keys and ids are not conversation text.
-    assert_eq!(stdout(&agora(&h, &["--search", "session_meta"])), "");
+    assert_eq!(stdout(&lobby(&h, &["--search", "session_meta"])), "");
 }
 
 #[test]
 fn search_with_no_words_finds_nothing() {
     let h = home("noterms");
-    assert_eq!(stdout(&agora(&h, &["--search"])), "");
+    assert_eq!(stdout(&lobby(&h, &["--search"])), "");
 }

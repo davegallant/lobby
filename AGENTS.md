@@ -1,4 +1,4 @@
-# agora
+# lobby
 
 ## Git
 
@@ -36,13 +36,13 @@ detached `tmux` session and read the screen with `tmux capture-pane`.
   sizes come from file metadata. Only the full view (`v`) and conversation
   search read whole files.
 - **Files** go through `paths.rs`: settings you edit (`channels`, `theme`) in
-  the XDG config folder, state agora writes (`state`, `pins`) in the XDG state
+  the XDG config folder, state lobby writes (`state`, `pins`) in the XDG state
   folder; one small hand-editable text file each. Tests ignore the XDG
   variables, and anything that runs the binary in a throwaway `$HOME` must
   clear them. Loading falls back field by
   field on missing or bad values. A failed write shows in the status line and
   never stops the app. `pins` is re-read before each change and replaced by
-  rename, because several agora windows can share it.
+  rename, because several lobby windows can share it.
 - **Two folders per session.** `Session::cwd` is where it started; Claude files
   the transcript there and `claude --resume` must run from it. `Session::dir`
   is the folder its last turn worked in (read from the transcript tail), used
@@ -53,8 +53,8 @@ detached `tmux` session and read the screen with `tmux capture-pane`.
 - **The full view (`v`) has its own search.** `/` there searches only that
   transcript and starts fresh; it never touches the list filter, which could
   filter away the session being read.
-- **Resuming returns to agora.** `enter` tears the TUI down, runs the agent
-  as a child (`child::run`) and redraws when it exits. agora ignores SIGINT and
+- **Resuming returns to lobby.** `enter` tears the TUI down, runs the agent
+  as a child (`child::run`) and redraws when it exits. lobby ignores SIGINT and
   SIGQUIT only while it waits, and the child gets them back in `pre_exec`.
 - **Tests** pass a `tmpdir` as `home`, so they never touch the real `$HOME`.
   The clipboard is a thread-local slot under `cfg(test)`, read with

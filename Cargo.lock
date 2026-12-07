@@ -9,20 +9,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
-name = "agora"
-version = "0.7.0"
-dependencies = [
- "anyhow",
- "image",
- "libc",
- "memchr",
- "ratatui",
- "ratatui-image",
- "serde_json",
- "unicode-width 0.2.0",
-]
-
-[[package]]
 name = "allocator-api2"
 version = "0.2.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -322,6 +308,20 @@ name = "linux-raw-sys"
 version = "0.4.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d26c52dbd32dccf2d10cac7725f8eae5296885fb5703b261f7d0a0739ec807ab"
+
+[[package]]
+name = "lobby"
+version = "0.7.0"
+dependencies = [
+ "anyhow",
+ "image",
+ "libc",
+ "memchr",
+ "ratatui",
+ "ratatui-image",
+ "serde_json",
+ "unicode-width 0.2.0",
+]
 
 [[package]]
 name = "lock_api"

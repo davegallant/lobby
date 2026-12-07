@@ -1,10 +1,10 @@
 [package]
-name = "agora"
+name = "lobby"
 version = "0.7.0"
 edition = "2021"
 description = "One TUI for live and past Claude Code, Codex and pi sessions"
 license = "MIT"
-repository = "https://github.com/davegallant/agora"
+repository = "https://github.com/davegallant/lobby"
 
 [dependencies]
 anyhow = "1"

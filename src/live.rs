@@ -146,9 +146,9 @@ pub fn snapshot() -> Snapshot {
     }
 }
 
-/// Whether agora is on screen: cleared while an agent it resumed has the
+/// Whether lobby is on screen: cleared while an agent it resumed has the
 /// terminal. Background pollers slow down then, since nobody is looking.
-/// (Not terminal focus: agora is often watched from an unfocused split.)
+/// (Not terminal focus: lobby is often watched from an unfocused split.)
 pub type Focus = Arc<AtomicBool>;
 
 /// Sleep `fast` while focused and `slow` while not, measured from `since`.

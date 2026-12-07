@@ -219,7 +219,7 @@ def main():
         {"claude": claude, "codex": codex, "pi": pi}[agent](
             sid, f"{SRC}/{project}", title, msgs, ago)
     (HOME / "agents.json").write_text(json.dumps(LIVE))
-    rules = HOME / ".config/agora/channels"
+    rules = HOME / ".config/lobby/channels"
     rules.parent.mkdir(parents=True)
     rules.write_text(
         f"shop     = {SRC}/webshop, {SRC}/payments, {SRC}/api-gateway, {SRC}/search\n"

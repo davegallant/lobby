@@ -1,5 +1,5 @@
 //! Pinned sessions, kept one per line as `<agent> <id>` in
-//! `~/.local/state/agora/pins`. Blank lines, `#` comments and unknown agents are
+//! `~/.local/state/lobby/pins`. Blank lines, `#` comments and unknown agents are
 //! skipped.
 
 use crate::sessions::Agent;
@@ -62,7 +62,7 @@ mod tests {
     use super::*;
 
     fn home(tag: &str) -> PathBuf {
-        let h = std::env::temp_dir().join(format!("agora-pins-{tag}-{}", std::process::id()));
+        let h = std::env::temp_dir().join(format!("lobby-pins-{tag}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&h);
         h
     }

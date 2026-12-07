@@ -1,4 +1,4 @@
-//! Run an agent in the foreground and wait for it, so agora can come back.
+//! Run an agent in the foreground and wait for it, so lobby can come back.
 
 use std::io;
 use std::os::unix::process::CommandExt;
@@ -6,7 +6,7 @@ use std::process::{Command, ExitStatus};
 
 /// Run `argv` in `cwd` on this terminal and wait for it to exit.
 ///
-/// `ctrl-c` and `ctrl-\` reach the whole foreground process group, so agora
+/// `ctrl-c` and `ctrl-\` reach the whole foreground process group, so lobby
 /// ignores them while it waits; the agent gets the default handling back.
 pub fn run(cwd: Option<&str>, argv: &[String]) -> io::Result<ExitStatus> {
     let mut cmd = Command::new(&argv[0]);
@@ -55,7 +55,7 @@ mod tests {
 
     #[test]
     fn runs_in_the_session_folder() {
-        let dir = std::env::temp_dir().join(format!("agora-child-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("lobby-child-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let dir = dir.canonicalize().unwrap();
         let st = run(

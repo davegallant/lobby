@@ -2,7 +2,7 @@
 //!
 //! Only terminals known to draw images well get them (Kitty, Ghostty, iTerm2,
 //! WezTerm, sixel ones), and never inside tmux; everywhere else the list keeps
-//! its plain agent names. `AGORA_NO_IMAGES` turns them off. The logos come
+//! its plain agent names. `LOBBY_NO_IMAGES` turns them off. The logos come
 //! from fast-resume (MIT, https://github.com/angristan/fast-resume).
 
 use ratatui::layout::Rect;
@@ -61,7 +61,7 @@ impl Art {
 fn protocol(env: &dyn Fn(&str) -> Option<String>) -> Option<ProtocolType> {
     let has = |k: &str| env(k).is_some_and(|v| !v.is_empty());
     let says = |k: &str, want: &str| env(k).is_some_and(|v| v.contains(want));
-    if has("AGORA_NO_IMAGES") || has("TMUX") {
+    if has("LOBBY_NO_IMAGES") || has("TMUX") {
         return None;
     }
     if has("KITTY_WINDOW_ID") || says("TERM_PROGRAM", "ghostty") || says("TERM", "ghostty") {
@@ -120,7 +120,7 @@ mod tests {
             None
         );
         assert_eq!(
-            with(&[("TERM_PROGRAM", "ghostty"), ("AGORA_NO_IMAGES", "1")]),
+            with(&[("TERM_PROGRAM", "ghostty"), ("LOBBY_NO_IMAGES", "1")]),
             None
         );
     }

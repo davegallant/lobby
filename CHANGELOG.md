@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to agora. The format follows
+All notable changes to lobby (called agora before 0.8.0). The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
@@ -14,6 +14,11 @@ All notable changes to agora. The format follows
 
 ### Changed
 
+- agora is now **lobby**: the binary, release archives, flake package and
+  repository all use the new name. `AGORA_NO_IMAGES`, `AGORA_INSTALL_DIR` and
+  `AGORA_VERSION` are now `LOBBY_NO_IMAGES`, `LOBBY_INSTALL_DIR` and
+  `LOBBY_VERSION`. Your `agora` config and state folders become `lobby`
+  folders on first run.
 - A dim `◌` marks a background Claude session that is idle, so it no longer
   looks like one open in a terminal tab (`○`). Its preview says "open in background".
 

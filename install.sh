@@ -1,8 +1,8 @@
 #!/bin/sh
-# Install agora from its GitHub release, for macOS or Linux (arm64 or x86_64).
+# Install lobby from its GitHub release, for macOS or Linux (arm64 or x86_64).
 #
-#   curl -fsSL https://raw.githubusercontent.com/davegallant/agora/main/install.sh | sh
-#   curl -fsSL https://raw.githubusercontent.com/davegallant/agora/main/install.sh | sh -s -- --version v0.2.0 --dir /usr/local/bin
+#   curl -fsSL https://raw.githubusercontent.com/davegallant/lobby/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/davegallant/lobby/main/install.sh | sh -s -- --version v0.2.0 --dir /usr/local/bin
 #
 # Never prompts and needs no sudo for the default directory. Progress goes to
 # stderr; on success the only stdout line is the installed binary's absolute
@@ -10,20 +10,20 @@
 # usage.
 set -eu
 
-repo=davegallant/agora
-version=${AGORA_VERSION:-}
-dir=${AGORA_INSTALL_DIR:-$HOME/.local/bin}
+repo=davegallant/lobby
+version=${LOBBY_VERSION:-}
+dir=${LOBBY_INSTALL_DIR:-$HOME/.local/bin}
 
 usage() {
 	cat <<EOF
 usage: install.sh [--version vX.Y.Z] [--dir DIR]
 
-  --version  release to install (default: the latest; env AGORA_VERSION)
-  --dir      where to put the binary (default: ~/.local/bin; env AGORA_INSTALL_DIR)
+  --version  release to install (default: the latest; env LOBBY_VERSION)
+  --dir      where to put the binary (default: ~/.local/bin; env LOBBY_INSTALL_DIR)
 EOF
 }
 
-say() { echo "agora install: $*" >&2; }
+say() { echo "lobby install: $*" >&2; }
 fail() {
 	say "$*"
 	exit 1
@@ -74,7 +74,7 @@ if [ -z "$version" ]; then
 	case "$version" in v*) ;; *) fail "could not find the latest release" ;; esac
 fi
 
-name=agora-$version-$target
+name=lobby-$version-$target
 url=https://github.com/$repo/releases/download/$version/$name.tar.gz
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -94,11 +94,11 @@ fi || fail "checksum mismatch for $name.tar.gz"
 tar -xzf "$tmp/$name.tar.gz" -C "$tmp"
 mkdir -p "$dir" || fail "could not create $dir"
 dir=$(cd "$dir" && pwd)
-install -m 755 "$tmp/$name/agora" "$dir/agora" || fail "could not write $dir/agora"
-say "installed $version to $dir/agora"
+install -m 755 "$tmp/$name/lobby" "$dir/lobby" || fail "could not write $dir/lobby"
+say "installed $version to $dir/lobby"
 
 case ":$PATH:" in
 *":$dir:"*) ;;
-*) say "$dir is not on PATH; run it as $dir/agora or add: export PATH=\"$dir:\$PATH\"" ;;
+*) say "$dir is not on PATH; run it as $dir/lobby or add: export PATH=\"$dir:\$PATH\"" ;;
 esac
-echo "$dir/agora"
+echo "$dir/lobby"

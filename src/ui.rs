@@ -17,7 +17,7 @@ use std::time::SystemTime;
 pub const KEYS: &[(&str, &str)] = &[
     (
         "enter",
-        "jump to its tab, or resume it here (agora returns after)",
+        "jump to its tab, or resume it here (lobby returns after)",
     ),
     ("t", "resume or attach in a new Ghostty or Rex tab"),
     (
@@ -400,7 +400,7 @@ fn draw_list(f: &mut Frame, app: &mut App, area: Rect) {
         format!(" [{}]", parts.join(", "))
     };
     let title = format!(
-        " agora · {} live · {}/{} sessions{} ",
+        " lobby · {} live · {}/{} sessions{} ",
         app.live_count(),
         app.view.len(),
         app.sessions.len(),
@@ -749,7 +749,7 @@ mod tests {
 
     #[test]
     fn renders_list_preview_and_footer() {
-        let dir = std::env::temp_dir().join(format!("agora-ui-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("lobby-ui-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("s1.jsonl");
         std::fs::write(
@@ -772,7 +772,7 @@ mod tests {
         let mut app = App::new(PathBuf::from("/nonexistent"), sessions);
         let screen = both(&mut app, 120, 20);
         for want in [
-            "agora",
+            "lobby",
             "Fix the login bug",
             "▌ hello there",
             "hi back",
@@ -837,7 +837,7 @@ mod tests {
 
     /// A transcript of `n` short exchanges.
     fn long_transcript(tag: &str, n: usize) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("agora-ui-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("lobby-ui-{tag}-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("long.jsonl");
         let body: String = (0..n)
@@ -1011,7 +1011,7 @@ mod tests {
             ..Default::default()
         });
         let s = screen(&mut app, 80, 30);
-        assert!(!s.contains("agora ·"), "the list is hidden:\n{s}");
+        assert!(!s.contains("lobby ·"), "the list is hidden:\n{s}");
         assert!(
             !s.contains("enter: resume"),
             "enter does nothing here:\n{s}"

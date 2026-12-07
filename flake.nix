@@ -1,5 +1,5 @@
 {
-  description = "agora: one TUI for live and past Claude Code, Codex and pi sessions";
+  description = "lobby: one TUI for live and past Claude Code, Codex and pi sessions";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -17,15 +17,15 @@
     {
       packages = forAllSystems (pkgs: {
         default = pkgs.rustPlatform.buildRustPackage {
-          pname = "agora";
+          pname = "lobby";
           version = (builtins.fromTOML (builtins.readFile ./Cargo.toml)).package.version;
           src = self;
           cargoLock.lockFile = ./Cargo.lock;
           meta = {
             description = "One TUI for live and past Claude Code, Codex and pi sessions";
-            homepage = "https://github.com/davegallant/agora";
+            homepage = "https://github.com/davegallant/lobby";
             license = pkgs.lib.licenses.mit;
-            mainProgram = "agora";
+            mainProgram = "lobby";
           };
         };
       });

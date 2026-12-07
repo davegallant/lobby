@@ -1,7 +1,7 @@
 //! Color themes. `terminal` keeps the terminal's own palette and background;
 //! the others paint their background and use exact colors.
 //!
-//! The chosen theme is kept by name in `~/.config/agora/theme`.
+//! The chosen theme is kept by name in `~/.config/lobby/theme`.
 
 use ratatui::style::Color;
 use std::fs;
@@ -200,7 +200,7 @@ mod tests {
 
     #[test]
     fn saves_and_loads_by_name() {
-        let home = std::env::temp_dir().join(format!("agora-theme-{}", std::process::id()));
+        let home = std::env::temp_dir().join(format!("lobby-theme-{}", std::process::id()));
         let _ = fs::remove_dir_all(&home);
         assert_eq!(load(&home), 0, "nothing saved yet");
         let tokyo = find("tokyo-night").unwrap();
