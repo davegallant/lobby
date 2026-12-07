@@ -110,7 +110,9 @@ fn terminals_with(bin: &Path) -> Vec<Term> {
             continue;
         };
         for block in parse_blocks(&blocks) {
-            let pane = |method| call(&["block", "call", "-b", &block, method]);
+            // Without `-s`, a pane in another session than lobby's own is
+            // "not found" when lobby runs in Rex.
+            let pane = |method| call(&["block", "call", "-s", &session, "-b", &block, method]);
             let Some(title) = pane("title") else { continue };
             let (title, owner) = parse_title(&title);
             let cwd = pane("pwd").map(|b| parse_pwd(&b)).unwrap_or_default();
@@ -438,6 +440,7 @@ esac"#,
             log.lines().all(|l| l.starts_with("--autostart=false ")),
             "{log}"
         );
+        assert!(log.contains("block call -s s2 -b b title"), "{log}");
 
         let dead = fake_rex(&dir, "dead", "echo 'no server' >&2; exit 1");
         assert!(terminals_with(&dead).is_empty());

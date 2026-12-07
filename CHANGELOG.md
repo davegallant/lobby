@@ -8,6 +8,9 @@ All notable changes to lobby (called agora before 0.8.0). The format follows
 
 ### Fixed
 
+- **enter** and **x** find a Claude's Rex tab in another Rex session than
+  lobby's own. lobby read those tabs as missing, so **enter** started a second
+  copy of a session that was already open.
 - **x** closes a live Claude session that lobby can't find a tab for, such as
   one whose Rex pane went away. It ends the Claude process instead of saying
   to close it where it runs.
