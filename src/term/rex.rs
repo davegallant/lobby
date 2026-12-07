@@ -37,22 +37,34 @@ fn find() -> Option<PathBuf> {
     })
 }
 
-/// The session of the live Rex pane lobby runs in, if any.
-pub fn own_session() -> Option<String> {
+/// Where lobby opens a new Rex tab.
+#[derive(Debug, PartialEq)]
+pub enum Tabs {
+    /// The session lobby runs in.
+    Own(String),
+    /// The local session named `lobby`, made on first use. Used when lobby
+    /// runs in the quick terminal, so tabs don't pile up there.
+    Lobby,
+}
+
+/// Where lobby's new tabs go, if lobby runs in a live Rex pane.
+pub fn tabs() -> Option<Tabs> {
     let block = std::env::var("REX_BLOCK").ok()?;
-    live_session(binary()?, &block)
+    tabs_with(binary()?, &block)
 }
 
 /// `REX_BLOCK` outlives its pane, e.g. in a tmux server started in Rex, so
 /// ask Rex whether the pane still exists.
-fn live_session(bin: &Path, block: &str) -> Option<String> {
-    let out = run(
-        bin,
-        &["block", "inspect", block, "--json"],
-        Duration::from_secs(2),
-    )
-    .ok()?;
-    json(&out)["session_id"].as_str().map(String::from)
+fn tabs_with(bin: &Path, block: &str) -> Option<Tabs> {
+    let call = |args: &[&str]| run(bin, args, Duration::from_secs(2)).ok();
+    let out = call(&["block", "inspect", block, "--json"])?;
+    let session = json(&out)["session_id"].as_str()?.to_string();
+    let out = call(&["session", "inspect", &session, "--json"])?;
+    Some(if json(&out)["label"] == "quick-terminal" {
+        Tabs::Lobby
+    } else {
+        Tabs::Own(session)
+    })
 }
 
 /// Run `rex`, never letting it start a server.
@@ -169,17 +181,32 @@ pub fn close(session: &str, block: &str) -> Result<()> {
     rex(&["block", "close", "-s", session, block])
 }
 
-/// Open a tab in `session` running the shell command `cmd` in `cwd`, and
-/// show it. The app does it, since `rex run` leaves the tab unseen.
-pub fn new_tab(session: &str, cwd: &str, cmd: &str) -> Result<()> {
-    const SCRIPT: &str = r#"
+/// Open a tab running the shell command `cmd` in `cwd`, and show it. The
+/// app does it, since `rex run` leaves the tab unseen.
+pub fn new_tab(tabs: &Tabs, cwd: &str, cmd: &str) -> Result<()> {
+    const OWN: &str = r#"
 on run argv
   tell application "Rex"
-    set s to first session whose id ends with ("/" & item 2 of argv)
-    run command (item 1 of argv) in s at (item 3 of argv)
+    set s to first session whose id ends with ("/" & item 3 of argv)
+    run command (item 1 of argv) in s at (item 2 of argv)
   end tell
 end run"#;
-    osascript(SCRIPT, &[cmd, session, cwd]).map(|_| ())
+    const LOBBY: &str = r#"
+on run argv
+  tell application "Rex"
+    set found to every session whose name is "lobby" and remote is false
+    if found is {} then
+      new session named "lobby" at (item 2 of argv) running (item 1 of argv)
+    else
+      run command (item 1 of argv) in (item 1 of found) at (item 2 of argv)
+    end if
+  end tell
+end run"#;
+    match tabs {
+        Tabs::Own(session) => osascript(OWN, &[cmd, cwd, session]),
+        Tabs::Lobby => osascript(LOBBY, &[cmd, cwd]),
+    }
+    .map(|_| ())
 }
 
 /// The process that set a pane's title. Pids are reused, so compare the
@@ -418,7 +445,7 @@ esac"#,
     }
 
     #[test]
-    fn only_a_live_pane_puts_lobby_in_rex() {
+    fn only_a_live_pane_puts_lobby_in_rex_and_the_quick_terminal_sends_tabs_away() {
         let dir = std::env::temp_dir().join(format!("lobby-rex-in-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
@@ -427,17 +454,21 @@ esac"#,
             "rex",
             r#"case "$*" in
   *"block inspect block:live --json") echo '{"session_id":"session:s"}';;
+  *"block inspect block:quick --json") echo '{"session_id":"session:q"}';;
   *"block inspect block:odd --json") echo '{}';;
+  *"session inspect session:s --json") echo '{"label":"work"}';;
+  *"session inspect session:q --json") echo '{"label":"quick-terminal"}';;
   *) echo 'no such block' >&2; exit 3;;
 esac"#,
         );
         assert_eq!(
-            live_session(&bin, "block:live").as_deref(),
-            Some("session:s")
+            tabs_with(&bin, "block:live"),
+            Some(Tabs::Own("session:s".into()))
         );
-        assert_eq!(live_session(&bin, "block:odd"), None);
+        assert_eq!(tabs_with(&bin, "block:quick"), Some(Tabs::Lobby));
+        assert_eq!(tabs_with(&bin, "block:odd"), None);
         // Leaked into another terminal, e.g. by a tmux server started in Rex.
-        assert_eq!(live_session(&bin, "block:gone"), None);
+        assert_eq!(tabs_with(&bin, "block:gone"), None);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

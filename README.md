@@ -42,7 +42,8 @@ That adds:
   🔔 when a session's tab rings its bell;
 - **enter** jumps to a session's open tab instead of resuming it again;
 - **t** resumes a session in a new tab, so lobby stays open as a dashboard. The
-  tab opens in Rex when lobby runs in Rex, else in Ghostty.
+  tab opens in Rex when lobby runs in Rex, else in Ghostty. From Rex's quick
+  terminal, it opens in a Rex session named `lobby`.
 
 Other terminals don't have these yet.
 

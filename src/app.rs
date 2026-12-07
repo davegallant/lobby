@@ -1344,8 +1344,8 @@ impl App {
         };
         let cmd: Vec<String> = argv.iter().map(|a| term::shell_quote(a)).collect();
         let cmd = cmd.join(" ");
-        let opened = if let Some(session) = rex::own_session() {
-            rex::new_tab(&session, &s.cwd, &cmd)
+        let opened = if let Some(tabs) = rex::tabs() {
+            rex::new_tab(&tabs, &s.cwd, &cmd)
         } else if ghostty::available() {
             ghostty::new_tab(&s.cwd, &cmd)
         } else {
