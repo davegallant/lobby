@@ -1,6 +1,6 @@
 [package]
 name = "lobby"
-version = "0.8.1"
+version = "0.8.2"
 edition = "2021"
 description = "One TUI for live and past Claude Code, Codex and pi sessions"
 license = "MIT"
