@@ -6,6 +6,12 @@ All notable changes to lobby (called agora before 0.8.0). The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **enter** in Rex's quick terminal opens a session that has no tab in a new
+  tab in the `lobby` Rex session, as **t** does, instead of attaching or
+  resuming it inside the quick terminal.
+
 ## [0.8.1] - 2026-12-07
 
 ### Fixed

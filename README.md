@@ -51,7 +51,7 @@ Other terminals don't have these yet.
 
 | Key | Action |
 | --- | --- |
-| `enter` | attach / resume here (jump to tab in Ghostty or Rex) |
+| `enter` | attach / resume here (jump to tab in Ghostty or Rex; from Rex's quick terminal, open a tab like `t`) |
 | `t` | resume (or attach) in a new tab (Ghostty or Rex) |
 | `v` | read the whole conversation full-screen: `/` searches it, `n`/`N` jump, `esc` closes |
 | `x` | close a live session: its Ghostty or Rex split or tab, `claude stop` for a background one, or end a Claude with no tab lobby can see; press twice to confirm |

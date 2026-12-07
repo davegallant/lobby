@@ -17,7 +17,7 @@ use std::time::SystemTime;
 pub const KEYS: &[(&str, &str)] = &[
     (
         "enter",
-        "jump to its tab, or resume it here (lobby returns after)",
+        "jump to its tab, or resume it here (in a tab from Rex's quick terminal)",
     ),
     ("t", "resume or attach in a new Ghostty or Rex tab"),
     (

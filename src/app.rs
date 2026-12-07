@@ -1221,6 +1221,11 @@ impl App {
             });
             return None;
         }
+        // Rex's quick terminal is for a glance: open the session in a tab.
+        if rex::tabs() == Some(rex::Tabs::Lobby) {
+            self.open_in_new_tab();
+            return None;
+        }
         if let Some(id) = live.and_then(|l| l.background) {
             return Some(Exit::Exec {
                 cwd: None,
