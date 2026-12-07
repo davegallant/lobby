@@ -1,7 +1,8 @@
 # lobby
 
-One terminal UI for your AI coding agent sessions: everything that is running
-now, and everything you can resume, across **Claude Code**, **Codex** and **pi**.
+A lobby for your AI coding agent sessions: one terminal UI where every one
+waits until you step in, whether it is running now or ready to resume, across
+**Claude Code**, **Codex** and **pi**.
 
 ![lobby demo](demo/lobby.gif)
 
@@ -29,12 +30,6 @@ now, and everything you can resume, across **Claude Code**, **Codex** and **pi**
 It works in any terminal, with no tmux. Live state comes from
 `claude agents --json`, which covers running Claude sessions, interactive and
 background.
-
-### The name
-
-A lobby is where people wait until they are called in. lobby is that room for
-your agents: one place where every session, live or past, shows up and you can
-step into any of them.
 
 ### Ghostty and Rex
 
