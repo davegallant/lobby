@@ -200,7 +200,7 @@ on run argv
     if found is {} then
       new session named "lobby" at (item 2 of argv) running (item 1 of argv)
     else
-      run command (item 1 of argv) in (item 1 of found) at (item 2 of argv)
+      show (run command (item 1 of argv) in (item 1 of found) at (item 2 of argv))
     end if
   end tell
 end run"#;
