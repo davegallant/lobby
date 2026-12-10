@@ -142,6 +142,7 @@ on run argv
     repeat (item 3 of argv as integer) times
       perform (item 2 of argv)
     end repeat
+    activate
   end tell
 end run"#;
     let bin = binary().context("rex not found")?;
@@ -184,7 +185,8 @@ pub fn close(session: &str, block: &str) -> Result<()> {
 }
 
 /// Open a tab running the shell command `cmd` in `cwd`, and show it. The
-/// app does it, since `rex run` leaves the tab unseen.
+/// app does it, since `rex run` leaves the tab unseen. `show` alone stays
+/// behind the active app when lobby runs in the quick terminal.
 pub fn new_tab(tabs: &Tabs, cwd: &str, cmd: &str) -> Result<()> {
     const OWN: &str = r#"
 on run argv
@@ -202,6 +204,7 @@ on run argv
     else
       show (run command (item 1 of argv) in (item 1 of found) at (item 2 of argv))
     end if
+    activate
   end tell
 end run"#;
     match tabs {

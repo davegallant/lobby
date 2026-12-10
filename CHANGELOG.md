@@ -8,8 +8,8 @@ All notable changes to lobby (called agora before 0.8.0). The format follows
 
 ### Fixed
 
-- A tab that lobby opens in the `lobby` Rex session from the quick terminal
-  comes to the front, not just the first one.
+- A tab that lobby opens or jumps to from Rex's quick terminal comes to the
+  front every time, even when another app was in front.
 
 ## [0.8.2] - 2026-12-07
 
