@@ -1102,7 +1102,8 @@ impl App {
                     None => Some(Agent::Claude),
                     Some(Agent::Claude) => Some(Agent::Codex),
                     Some(Agent::Codex) => Some(Agent::Pi),
-                    Some(Agent::Pi) => None,
+                    Some(Agent::Pi) => Some(Agent::OpenCode),
+                    Some(Agent::OpenCode) => None,
                 };
                 self.rebuild_view();
             }
@@ -1776,9 +1777,10 @@ mod tests {
             with(Agent::Claude, "a", "C", "/w", 0),
             with(Agent::Codex, "b", "X", "/w", 10),
             with(Agent::Pi, "c", "P", "/w", 20),
+            with(Agent::OpenCode, "d", "O", "/w", 30),
         ]);
         let mut seen = Vec::new();
-        for _ in 0..4 {
+        for _ in 0..5 {
             press(&mut a, KeyCode::Tab);
             seen.push((a.agent_filter, titles(&a).join(",")));
         }
@@ -1788,7 +1790,8 @@ mod tests {
                 (Some(Agent::Claude), "C".to_string()),
                 (Some(Agent::Codex), "X".into()),
                 (Some(Agent::Pi), "P".into()),
-                (None, "C,X,P".into()),
+                (Some(Agent::OpenCode), "O".into()),
+                (None, "C,X,P,O".into()),
             ]
         );
 

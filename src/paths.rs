@@ -6,6 +6,8 @@
 //!   `~/.local/state/lobby`. Files left in the config folder by older
 //!   versions move here the first time they are needed.
 //! - Folders named `agora`, lobby's old name, become `lobby` on first use.
+//! - opencode's session database: `$XDG_DATA_HOME/opencode/opencode.db`,
+//!   else `~/.local/share/opencode/opencode.db`. lobby only reads it.
 //!
 //! The XDG variables count only when absolute, as the spec says. Tests ignore
 //! them, so a test can never touch a real config or state folder.
@@ -40,6 +42,15 @@ fn var(_: &str) -> Option<OsString> {
 /// A settings file, such as `channels`.
 pub fn config(home: &Path, name: &str) -> PathBuf {
     base(home, var("XDG_CONFIG_HOME"), ".config").join(name)
+}
+
+/// opencode's database, which holds every opencode session.
+pub fn opencode_db(home: &Path) -> PathBuf {
+    let root = match var("XDG_DATA_HOME").map(PathBuf::from) {
+        Some(p) if p.is_absolute() => p,
+        _ => home.join(".local/share"),
+    };
+    root.join("opencode/opencode.db")
 }
 
 /// A state file, such as `pins`, moved from `~/.config/lobby` if it was left

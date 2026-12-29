@@ -3,7 +3,8 @@
 //! Only terminals known to draw images well get them (Kitty, Ghostty, iTerm2,
 //! WezTerm, sixel ones), and never inside tmux; everywhere else the list keeps
 //! its plain agent names. `LOBBY_NO_IMAGES` turns them off. The logos come
-//! from fast-resume (MIT, https://github.com/angristan/fast-resume).
+//! from fast-resume (MIT, https://github.com/angristan/fast-resume), and
+//! opencode's from opencode itself (MIT, https://github.com/anomalyco/opencode).
 
 use ratatui::layout::Rect;
 use ratatui_image::{
@@ -21,6 +22,7 @@ pub struct Art {
     claude: Protocol,
     codex: Protocol,
     pi: Protocol,
+    opencode: Protocol,
 }
 
 impl Art {
@@ -45,6 +47,7 @@ impl Art {
             claude: make(include_bytes!("../assets/agents/claude.png"))?,
             codex: make(include_bytes!("../assets/agents/codex.png"))?,
             pi: make(include_bytes!("../assets/agents/pi.png"))?,
+            opencode: make(include_bytes!("../assets/agents/opencode.png"))?,
         })
     }
 
@@ -53,6 +56,7 @@ impl Art {
             Agent::Claude => &self.claude,
             Agent::Codex => &self.codex,
             Agent::Pi => &self.pi,
+            Agent::OpenCode => &self.opencode,
         }
     }
 }

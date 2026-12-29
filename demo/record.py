@@ -38,6 +38,7 @@ SCRIPT = [
     (0.8, "\t"),       # claude only
     (0.6, "\t"),       # codex only
     (0.6, "\t"),       # pi only
+    (0.6, "\t"),       # opencode only
     (0.6, "\t"),       # back to all
     (0.7, "c"),        # channel: shop
     (0.6, "c"),        # channel: platform

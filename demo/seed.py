@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write a fake $HOME full of made-up Claude Code, Codex and pi sessions.
+"""Write a fake $HOME full of made-up Claude Code, Codex, pi and opencode sessions.
 
 Nothing here comes from a real machine: every project, prompt and reply is
 invented so the README recording never shows anyone's actual sessions.
@@ -10,6 +10,7 @@ import json
 import random
 import os
 import shutil
+import sqlite3
 import sys
 import time
 import uuid
@@ -49,6 +50,11 @@ SESSIONS = [
      "add a --json output flag", 58, [
          ("user", "add a --json output flag"),
          ("assistant", "Added --json; each row is now serialized with serde_json when the flag is set."),
+     ]),
+    ("opencode", "ses_5f1a2b3c4d5eAbCdEfGhIjKlMn", "search",
+     "Tune search ranking for typos", 60 * 2, [
+         ("user", "Searches for misspelled product names return nothing. Make search forgive typos."),
+         ("assistant", "Switched the product query to a fuzzy match with an edit distance of 1 for words over four letters, and boosted exact matches so they still rank first."),
      ]),
     ("claude", "4c9f5d0b-3e4a-4f88-8d6b-0a4b5e2f7d34", "webshop",
      "Fix flaky cart integration test", 60 * 3, [
@@ -211,12 +217,34 @@ def pi(sid, cwd, title, msgs, ago):
     write_jsonl(HOME / ".pi/agent/sessions" / enc / f"{sid}.jsonl", rows, ago)
 
 
+def opencode(sid, cwd, title, msgs, ago):
+    path = HOME / ".local/share/opencode/opencode.db"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(path)
+    db.executescript("""
+        CREATE TABLE IF NOT EXISTS session_v2 (id TEXT PRIMARY KEY, parent_id TEXT,
+          directory TEXT NOT NULL, title TEXT, time_updated INTEGER NOT NULL,
+          time_archived INTEGER);
+        CREATE TABLE IF NOT EXISTS session_message (id TEXT PRIMARY KEY,
+          session_id TEXT NOT NULL, type TEXT NOT NULL, seq INTEGER NOT NULL,
+          data TEXT NOT NULL);""")
+    ms = int((NOW - ago * 60) * 1000)
+    db.execute("INSERT INTO session_v2 (id, directory, title, time_updated) VALUES (?, ?, ?, ?)",
+               (sid, cwd, title, ms))
+    for seq, (role, text) in enumerate(msgs):
+        data = {"text": text} if role == "user" else {"content": [{"type": "text", "text": text}]}
+        db.execute("INSERT INTO session_message VALUES (?, ?, ?, ?, ?)",
+                   (f"msg_{sid}_{seq}", sid, role, seq, json.dumps(data)))
+    db.commit()
+    db.close()
+
+
 def main():
     if HOME.exists():
         shutil.rmtree(HOME)
     (HOME / ".codex").mkdir(parents=True)
     for agent, sid, project, title, ago, msgs in SESSIONS + tail_sessions():
-        {"claude": claude, "codex": codex, "pi": pi}[agent](
+        {"claude": claude, "codex": codex, "pi": pi, "opencode": opencode}[agent](
             sid, f"{SRC}/{project}", title, msgs, ago)
     (HOME / "agents.json").write_text(json.dumps(LIVE))
     rules = HOME / ".config/lobby/channels"

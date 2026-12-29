@@ -200,6 +200,9 @@ fn claude_state(s: &str) -> State {
 
 /// Does a bare tab title belong to this session?
 fn title_matches(tab: &str, s: &Session) -> bool {
+    if s.agent == Agent::OpenCode {
+        return !s.title.is_empty() && tab == crate::opencode::tab_title(&s.title);
+    }
     !s.title.is_empty()
         && (tab == s.title
             // Codex titles tabs "<thread name> | <project>".
@@ -347,6 +350,27 @@ mod tests {
         let live = resolve(&sessions, &snap);
         assert_eq!(live[&0].term.as_ref().unwrap().id, "R");
         assert_eq!(live[&0].state, State::NeedsYou);
+    }
+
+    #[test]
+    fn an_opencode_tab_matches_its_oc_title() {
+        let long = "Make the settings page load faster on slow links";
+        let sessions = vec![
+            s(Agent::OpenCode, "o1", "Fix the build", "/w/a"),
+            s(Agent::OpenCode, "o2", long, "/w/a"),
+        ];
+        let snap = Snapshot {
+            terms: vec![
+                term("A", "OC | Fix the build", "/w/a"),
+                term("B", "OC | Make the settings page load faster on…", "/w/a"),
+                term("C", "Fix the build", "/w/a"),
+            ],
+            ..Default::default()
+        };
+        let live = resolve(&sessions, &snap);
+        assert_eq!(live.len(), 2);
+        assert_eq!(live[&0].term.as_ref().unwrap().id, "A");
+        assert_eq!(live[&1].term.as_ref().unwrap().id, "B");
     }
 
     #[test]

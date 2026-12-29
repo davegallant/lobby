@@ -7,6 +7,7 @@ mod child;
 mod clipboard;
 mod git;
 mod live;
+mod opencode;
 mod paths;
 mod pins;
 mod preview;

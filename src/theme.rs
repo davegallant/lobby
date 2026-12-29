@@ -29,6 +29,7 @@ pub struct Theme {
     pub claude: Color,
     pub codex: Color,
     pub pi: Color,
+    pub opencode: Color,
     /// Session ages: under an hour, a day, a week, and older; green to red.
     pub ages: [Color; 4],
 }
@@ -53,6 +54,7 @@ pub const THEMES: &[Theme] = &[
         claude: Color::LightRed,
         codex: Color::LightBlue,
         pi: Color::LightMagenta,
+        opencode: Color::LightCyan,
         ages: [Color::Green, Color::Yellow, Color::LightRed, Color::Red],
     },
     Theme {
@@ -70,6 +72,7 @@ pub const THEMES: &[Theme] = &[
         claude: rgb(0xff9e64),
         codex: rgb(0x7aa2f7),
         pi: rgb(0xbb9af7),
+        opencode: rgb(0x73daca),
         ages: [rgb(0x9ece6a), rgb(0xe0af68), rgb(0xff9e64), rgb(0xf7768e)],
     },
     Theme {
@@ -87,6 +90,7 @@ pub const THEMES: &[Theme] = &[
         claude: rgb(0xfd971f),
         codex: rgb(0x66d9ef),
         pi: rgb(0xae81ff),
+        opencode: rgb(0xa6e22e),
         ages: [rgb(0xa6e22e), rgb(0xe6db74), rgb(0xfd971f), rgb(0xf92672)],
     },
     Theme {
@@ -104,6 +108,7 @@ pub const THEMES: &[Theme] = &[
         claude: rgb(0xfab387),
         codex: rgb(0x89b4fa),
         pi: rgb(0xcba6f7),
+        opencode: rgb(0x94e2d5),
         ages: [rgb(0xa6e3a1), rgb(0xf9e2af), rgb(0xfab387), rgb(0xf38ba8)],
     },
     Theme {
@@ -121,6 +126,7 @@ pub const THEMES: &[Theme] = &[
         claude: rgb(0xffb86c),
         codex: rgb(0x8be9fd),
         pi: rgb(0xbd93f9),
+        opencode: rgb(0xf1fa8c),
         ages: [rgb(0x50fa7b), rgb(0xf1fa8c), rgb(0xffb86c), rgb(0xff5555)],
     },
     Theme {
@@ -138,6 +144,7 @@ pub const THEMES: &[Theme] = &[
         claude: rgb(0xfe8019),
         codex: rgb(0x83a598),
         pi: rgb(0xd3869b),
+        opencode: rgb(0x8ec07c),
         ages: [rgb(0xb8bb26), rgb(0xfabd2f), rgb(0xfe8019), rgb(0xfb4934)],
     },
     Theme {
@@ -155,6 +162,7 @@ pub const THEMES: &[Theme] = &[
         claude: rgb(0xd08770),
         codex: rgb(0x81a1c1),
         pi: rgb(0xb48ead),
+        opencode: rgb(0x8fbcbb),
         ages: [rgb(0xa3be8c), rgb(0xebcb8b), rgb(0xd08770), rgb(0xbf616a)],
     },
 ];

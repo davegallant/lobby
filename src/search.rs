@@ -4,7 +4,7 @@
 //! misses); only lines that contain a term are parsed, so the user/assistant
 //! text is what has to match, not tool output or JSON keys.
 
-use crate::sessions::{message_of, Agent};
+use crate::sessions::{message_of, Agent, Msg};
 use memchr::memmem;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -130,6 +130,9 @@ pub fn search_file(path: &Path, agent: Agent, terms: &[String]) -> Option<(Score
     if terms.is_empty() {
         return None;
     }
+    if agent == Agent::OpenCode {
+        return best_match(crate::opencode::messages(path, usize::MAX), terms);
+    }
     let raw = std::fs::read(path).ok()?;
     let lower = raw.to_ascii_lowercase();
     // Each word of each term, as it appears in the raw JSON. A phrase may be
@@ -142,23 +145,25 @@ pub fn search_file(path: &Path, agent: Agent, terms: &[String]) -> Option<(Score
     if !words.iter().flatten().all(|w| has(&lower, w)) {
         return None;
     }
-    let together = terms.join(" ");
-
-    let mut found: HashSet<usize> = HashSet::new();
-    let mut best: Option<(Score, String)> = None;
     let mut offset = 0;
-    for line in lower.split(|&b| b == b'\n') {
+    let msgs = lower.split(|&b| b == b'\n').filter_map(|line| {
         let range = offset..offset + line.len();
         offset += line.len() + 1;
         if !words.iter().any(|ws| ws.iter().all(|w| has(line, w))) {
-            continue;
+            return None;
         }
-        let Ok(v) = serde_json::from_slice(&raw[range]) else {
-            continue;
-        };
-        let Some(msg) = message_of(agent, &v) else {
-            continue;
-        };
+        let v = serde_json::from_slice(&raw[range]).ok()?;
+        message_of(agent, &v)
+    });
+    best_match(msgs, terms)
+}
+
+/// How closely `msgs` match every term, with a snippet from the best one.
+fn best_match(msgs: impl IntoIterator<Item = Msg>, terms: &[String]) -> Option<(Score, String)> {
+    let together = terms.join(" ");
+    let mut found: HashSet<usize> = HashSet::new();
+    let mut best: Option<(Score, String)> = None;
+    for msg in msgs {
         let flat = msg.text.split_whitespace().collect::<Vec<_>>().join(" ");
         let flat_lower = flat.to_ascii_lowercase();
         let at: Vec<Option<usize>> = terms.iter().map(|t| find_word(&flat_lower, t)).collect();

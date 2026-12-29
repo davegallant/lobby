@@ -45,7 +45,7 @@ pub const KEYS: &[(&str, &str)] = &[
     ),
     ("c C", "next / previous channel"),
     ("#", "pick a channel from a list, with session counts"),
-    ("tab", "cycle agent: all, claude, codex, pi"),
+    ("tab", "cycle agent: all, claude, codex, pi, opencode"),
     ("l", "live sessions only"),
     ("s", "sort by recent or project"),
     ("p", "pin / unpin: pinned sessions sit under the live ones"),
@@ -64,6 +64,7 @@ fn agent_color(t: &Theme, a: Agent) -> Color {
         Agent::Claude => t.claude,
         Agent::Codex => t.codex,
         Agent::Pi => t.pi,
+        Agent::OpenCode => t.opencode,
     }
 }
 
@@ -490,14 +491,15 @@ fn draw_list(f: &mut Frame, app: &mut App, area: Rect) {
             ])
         })
         .collect();
+    let name_width = Agent::ALL.iter().map(|a| a.name().len()).max().unwrap_or(0) as u16;
     let table = Table::new(
         rows,
         [
             Constraint::Length(3),
             Constraint::Length(if app.art.is_some() {
-                6 + crate::art::WIDTH + 1
+                name_width + crate::art::WIDTH + 1
             } else {
-                6
+                name_width
             }),
             Constraint::Length(18),
             Constraint::Fill(1),

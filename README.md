@@ -2,7 +2,7 @@
 
 A lobby for your AI coding agent sessions: one terminal UI where every one
 waits until you step in, whether it is running now or ready to resume, across
-**Claude Code**, **Codex** and **pi**.
+**Claude Code**, **Codex**, **pi** and **opencode**.
 
 ![lobby demo](demo/lobby.gif)
 
@@ -38,8 +38,8 @@ AppleScript dictionary. With Rex 1.0+ running, it reads Rex's panes through the
 `rex` command-line tool, and matches a Claude pane to its session by process.
 That adds:
 
-- live state for Codex sessions, which title their tab after the thread, and a
-  🔔 when a session's tab rings its bell;
+- live state for Codex and opencode sessions, which title their tab after the
+  session, and a 🔔 when a session's tab rings its bell;
 - **enter** jumps to a session's open tab instead of resuming it again;
 - **t** resumes a session in a new tab, so lobby stays open as a dashboard. The
   tab opens in Rex when lobby runs in Rex, else in Ghostty. From Rex's quick
@@ -60,7 +60,7 @@ Other terminals don't have these yet.
 | `/` | search titles and conversation text; `ctrl-w` deletes a word, `ctrl-u` or `esc` clears |
 | `c` `C` | next / previous channel; back to all after the last |
 | `#` | pick a channel from a list with session counts: `j`/`k` try one, `enter` keeps it, `esc` cancels |
-| `tab` | cycle agent: all, claude, codex, pi |
+| `tab` | cycle agent: all, claude, codex, pi, opencode |
 | `l` | live sessions only |
 | `s` | sort by recent or project; live sessions stay on top |
 | `p` | pin / unpin: pinned sessions sit just under the live ones, `★` before the title |
@@ -117,6 +117,7 @@ session count, tab-separated, in that same order.
 | Claude Code | `~/.claude/projects/*/*.jsonl` | Claude's AI title, else first prompt |
 | Codex | `~/.codex/sessions/**/rollout-*.jsonl` | `~/.codex/session_index.jsonl`, else first prompt |
 | pi | `~/.pi/agent/sessions/*/*.jsonl` | first prompt |
+| opencode | `~/.local/share/opencode/opencode.db` (or `$XDG_DATA_HOME/opencode/`), read-only; subagent and archived sessions are left out | opencode's title, else first prompt |
 
 ## Install
 

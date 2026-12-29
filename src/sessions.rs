@@ -4,6 +4,7 @@
 //! - Codex:       `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`, titles in
 //!   `~/.codex/session_index.jsonl`
 //! - pi:          `~/.pi/agent/sessions/<encoded-cwd>/<timestamp>_<id>.jsonl`
+//! - opencode:    one SQLite database, read in `opencode.rs`
 //!
 //! Only the head (cwd, first prompt) and tail (latest title) of each file are
 //! read, so listing hundreds of multi-megabyte transcripts stays fast.
@@ -29,21 +30,23 @@ pub enum Agent {
     Claude,
     Codex,
     Pi,
+    OpenCode,
 }
 
 impl Agent {
+    pub const ALL: [Agent; 4] = [Agent::Claude, Agent::Codex, Agent::Pi, Agent::OpenCode];
+
     pub fn name(self) -> &'static str {
         match self {
             Agent::Claude => "claude",
             Agent::Codex => "codex",
             Agent::Pi => "pi",
+            Agent::OpenCode => "opencode",
         }
     }
 
     pub fn from_name(name: &str) -> Option<Agent> {
-        [Agent::Claude, Agent::Codex, Agent::Pi]
-            .into_iter()
-            .find(|a| a.name() == name.trim())
+        Agent::ALL.into_iter().find(|a| a.name() == name.trim())
     }
 }
 
@@ -79,6 +82,7 @@ impl Session {
             Agent::Claude => vec!["claude", "--resume", &self.id],
             Agent::Codex => vec!["codex", "resume", &self.id],
             Agent::Pi => vec!["pi", "--session", self.path.to_str().unwrap_or(&self.id)],
+            Agent::OpenCode => vec!["opencode", "--session", &self.id],
         };
         v.into_iter().map(String::from).collect()
     }
@@ -170,7 +174,7 @@ fn json_lines(s: &str) -> impl Iterator<Item = Value> + '_ {
 /// One line of plain text: whitespace collapsed and control characters
 /// (terminal escapes from pasted logs, say) dropped, so a title can never
 /// steer the terminal it is drawn on.
-fn clean(s: &str) -> String {
+pub fn clean(s: &str) -> String {
     s.split_whitespace()
         .map(|w| w.chars().filter(|c| !c.is_control()).collect::<String>())
         .filter(|w| !w.is_empty())
@@ -180,7 +184,7 @@ fn clean(s: &str) -> String {
 
 /// A prompt's first line. A skill pi expanded into the prompt
 /// (`<skill name="x" …>…</skill>` then the user's words) reads as `/x words`.
-fn prompt_line(t: &str) -> String {
+pub fn prompt_line(t: &str) -> String {
     let first = |t: &str| {
         t.lines()
             .map(clean)
@@ -197,7 +201,7 @@ fn prompt_line(t: &str) -> String {
 }
 
 /// A title made from a prompt: cut at a word to about `TITLE_CHARS`.
-fn prompt_title(t: String) -> String {
+pub fn prompt_title(t: String) -> String {
     if t.chars().count() <= TITLE_CHARS {
         return t;
     }
@@ -210,7 +214,7 @@ fn prompt_title(t: String) -> String {
 }
 
 /// Injected context, slash commands and reminders make poor titles.
-fn is_noise(t: &str) -> bool {
+pub fn is_noise(t: &str) -> bool {
     const PREFIXES: &[&str] = &[
         "<local-command",
         "<command-",
@@ -432,7 +436,8 @@ type Stamp = (SystemTime, u64);
 /// A transcript file: whose it is, where, and when it last changed.
 type Transcript = (Agent, PathBuf, Stamp);
 
-/// Every transcript file on disk. Only directories are read, not the files.
+/// Every transcript on disk. Only directories are read, not the files; for
+/// opencode, only its database's list of sessions.
 fn scan(home: &Path) -> Vec<Transcript> {
     let mut out = Vec::new();
     for (agent, dir, depth) in [
@@ -444,6 +449,11 @@ fn scan(home: &Path) -> Vec<Transcript> {
         jsonl_files(&dir, depth, &mut files);
         out.extend(files.into_iter().map(|(p, m)| (agent, p, m)));
     }
+    out.extend(
+        crate::opencode::scan(home)
+            .into_iter()
+            .map(|(p, t, seq)| (Agent::OpenCode, p, (t, seq))),
+    );
     out
 }
 
@@ -455,6 +465,7 @@ fn parse(
         Agent::Claude => parse_claude(path, *mtime),
         Agent::Codex => parse_codex(path, *mtime, titles),
         Agent::Pi => parse_pi(path, *mtime),
+        Agent::OpenCode => return crate::opencode::parse(path),
     }?;
     s.size = fs::metadata(path).map_or(0, |m| m.len());
     Some(s)
@@ -562,6 +573,8 @@ pub fn message_of(agent: Agent, v: &Value) -> Option<Msg> {
             }
             (v["message"]["role"].as_str()?, &v["message"]["content"])
         }
+        // opencode keeps no transcript lines; see `opencode::messages`.
+        Agent::OpenCode => return None,
     };
     let user = match role {
         "user" => true,
@@ -578,6 +591,9 @@ pub fn message_of(agent: Agent, v: &Value) -> Option<Msg> {
 /// The last `max` user/assistant text messages of a session. With `full`,
 /// the whole transcript is read instead of just its tail.
 pub fn preview(s: &Session, max: usize, full: bool) -> Vec<Msg> {
+    if s.agent == Agent::OpenCode {
+        return crate::opencode::messages(&s.path, max);
+    }
     let bytes = if full { u64::MAX } else { PREVIEW_BYTES };
     let tail = read_tail(&s.path, bytes).unwrap_or_default();
     let mut out: Vec<Msg> = json_lines(&tail)

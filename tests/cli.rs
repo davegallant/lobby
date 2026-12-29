@@ -106,6 +106,7 @@ fn lobby(home: &Home, args: &[&str]) -> Output {
         .env("HOME", &home.dir)
         .env_remove("XDG_CONFIG_HOME")
         .env_remove("XDG_STATE_HOME")
+        .env_remove("XDG_DATA_HOME")
         .env("PATH", path)
         .output()
         .unwrap();
