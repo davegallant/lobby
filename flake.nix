@@ -21,6 +21,8 @@
           version = (builtins.fromTOML (builtins.readFile ./Cargo.toml)).package.version;
           src = self;
           cargoLock.lockFile = ./Cargo.lock;
+          nativeBuildInputs = [ pkgs.pkg-config ];
+          buildInputs = [ pkgs.sqlite ];
           meta = {
             description = "One TUI for live and past Claude Code, Codex and pi sessions";
             homepage = "https://github.com/davegallant/lobby";

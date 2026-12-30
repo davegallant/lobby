@@ -11,7 +11,7 @@ All notable changes to lobby (called agora before 0.8.0). The format follows
 - **opencode** sessions, read from opencode's database. They list, resume
   with `opencode --session`, show in the full view and search, and get live
   state from their `OC | <title>` tab in Ghostty or Rex. `tab` cycles through
-  opencode too.
+  opencode too. The Nix package links nixpkgs' SQLite.
 
 ### Fixed
 
